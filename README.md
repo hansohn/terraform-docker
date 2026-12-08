@@ -42,6 +42,8 @@ Docker Hub weekly to pick up base-image security patches.
 - Docker 20.10 or later
 - Docker Buildx with BuildKit (required for multi-platform builds and the
   automatic platform args the Dockerfile relies on)
+- For `make lint` only: [yamllint](https://yamllint.readthedocs.io/),
+  [actionlint](https://github.com/rhysd/actionlint) and [zizmor](https://docs.zizmor.sh/)
 
 ## Quick Start
 
@@ -142,15 +144,14 @@ of them on the command line to target a specific version:
 TERRAFORM_VERSION=1.2.3 make docker/build
 ```
 
-> [!NOTE]
-> Builds require BuildKit (the default in modern Docker). The Dockerfile uses
+> **Note:** Builds require BuildKit (the default in modern Docker). The Dockerfile uses
 > BuildKit's automatic `TARGETARCH`/`BUILDARCH` args, so `DOCKER_BUILDKIT=0` is
 > not supported.
 
 ## Development
 
 ```bash
-make         # lint, build and run the local image (same as make dev)
+make         # hadolint, build and run the local image (same as make dev)
 make lint    # run yamllint, actionlint and zizmor
 make help    # list targets
 ```
@@ -174,8 +175,7 @@ Available targets:
   lint/yaml                           Lint YAML files
 ```
 
-> [!TIP]
-> Add a `## Help text` comment above a target to list it in `make help`.
+> **Tip:** Add a `## Help text` comment above a target to list it in `make help`.
 
 ### Build & Refresh Schedule
 
