@@ -267,6 +267,9 @@ jobs:
           password: ${{ secrets.DOCKERHUB_TOKEN }}
           repository: ${{ env.DOCKER_REPO }}
           short-description: ${{ github.event.repository.description }}
+          # Docker Hub cannot resolve the README's relative links, so make
+          # them absolute links to this repository.
+          enable-url-completion: true
 
   slack:
     name: Slack
