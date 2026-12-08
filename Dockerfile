@@ -15,7 +15,7 @@ ARG TERRAFORM_DOCS_VERSION=v0.25.1
 # renovate: datasource=github-releases depName=terraform-linters/tflint
 ARG TFLINT_VERSION=v0.66.0
 # renovate: datasource=github-releases depName=aquasecurity/trivy extractVersion=^v(?<version>.+)$
-ARG TRIVY_VERSION=0.76.2
+ARG TRIVY_VERSION=0.77.0
 ENV CURL='curl -fsSL'
 ENV CACHE_DIR='/var/cache/github-api'
 # TARGETARCH/BUILDARCH are only populated by BuildKit; fail fast on the legacy
