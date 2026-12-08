@@ -6,8 +6,9 @@ case $- in
   *) return ;;
 esac
 
-# Coloured prompt: green user@host, blue working directory.
-PS1='\[\e[1;32m\]\u@\h\[\e[0m\]:\[\e[1;34m\]\w\[\e[0m\]\$ '
+# Coloured prompt from Debian's /etc/skel/.bashrc: green user@host,
+# blue working directory.
+PS1='${debian_chroot:+($debian_chroot)}\[\033[01;32m\]\u@\h\[\033[00m\]:\[\033[01;34m\]\w\[\033[00m\]\$ '
 
 # Coloured ls output.
 export LS_OPTIONS='--color=auto'
