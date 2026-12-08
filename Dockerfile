@@ -137,6 +137,7 @@ RUN apt-get update && apt-get install --no-install-recommends -y \
   && apt-get clean \
   && rm -rf /var/lib/apt/lists/*
 COPY --from=builder /usr/local/bin/ /usr/local/bin/
+COPY config/.bashrc /root/.bashrc
 COPY config/.terraformrc /opt/terraform/.terraformrc
 COPY config/plugin-cache/. /opt/terraform/plugin-cache/
 RUN chmod -R 1777 /opt/terraform/plugin-cache
