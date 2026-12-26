@@ -206,6 +206,7 @@ RUN apt-get update && apt-get install --no-install-recommends -y \
   git \
   jq \
   make \
+  openssh-client \
   python3 \
   shellcheck \
   unzip \
@@ -219,6 +220,6 @@ COPY config/.terraformrc /opt/terraform/.terraformrc
 COPY config/plugin-cache/. /opt/terraform/plugin-cache/
 RUN chmod -R 1777 /opt/terraform/plugin-cache
 ENV TF_CLI_CONFIG_FILE='/opt/terraform/.terraformrc'
-RUN if [ "${TARGETARCH}" = "${BUILDARCH}" ]; then /bin/bash -c 'set -e; terraform --version; make --version; shellcheck --version; hcledit version; actionlint --version; pre-commit --version; yamllint --version; zizmor --version'; fi
+RUN if [ "${TARGETARCH}" = "${BUILDARCH}" ]; then /bin/bash -c 'set -e; terraform --version; make --version; ssh -V; shellcheck --version; hcledit version; actionlint --version; pre-commit --version; yamllint --version; zizmor --version'; fi
 
 ENTRYPOINT []

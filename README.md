@@ -38,7 +38,7 @@ Docker Hub weekly to pick up base-image security patches.
 - **[hcledit](https://github.com/minamijoyo/hcledit)** // Command-line editor for Terraform and other HCL files
 - **[pre-commit](https://github.com/pre-commit/pre-commit)** // Framework that runs Git hooks, such as those of [pre-commit-terraform](https://github.com/antonbabenko/pre-commit-terraform)
 - **[yamllint](https://github.com/adrienverge/yamllint)**, **[actionlint](https://github.com/rhysd/actionlint)** and **[zizmor](https://github.com/zizmorcore/zizmor)** // Linters for YAML files and GitHub Actions workflows
-- **make** and **[shellcheck](https://github.com/koalaman/shellcheck)** // Installed from the Debian packages
+- **make**, **openssh-client** and **[shellcheck](https://github.com/koalaman/shellcheck)** // Installed from the Debian packages
 - **Multi-platform** // `linux/amd64` and `linux/arm64`, with provenance attestations and an SBOM
 
 ## Prerequisites
