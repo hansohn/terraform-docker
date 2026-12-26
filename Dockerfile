@@ -16,6 +16,16 @@ ARG TERRAFORM_DOCS_VERSION=v0.25.1
 ARG TFLINT_VERSION=v0.66.0
 # renovate: datasource=github-releases depName=aquasecurity/trivy extractVersion=^v(?<version>.+)$
 ARG TRIVY_VERSION=0.77.0
+# renovate: datasource=github-releases depName=minamijoyo/hcledit extractVersion=^v(?<version>.+)$
+ARG HCLEDIT_VERSION=0.2.19
+# renovate: datasource=github-releases depName=rhysd/actionlint extractVersion=^v(?<version>.+)$
+ARG ACTIONLINT_VERSION=1.7.12
+# renovate: datasource=pypi depName=pre-commit
+ARG PRE_COMMIT_VERSION=4.7.0
+# renovate: datasource=pypi depName=yamllint
+ARG YAMLLINT_VERSION=1.38.0
+# renovate: datasource=pypi depName=zizmor
+ARG ZIZMOR_VERSION=1.33.1
 ENV CURL='curl -fsSL'
 ENV CACHE_DIR='/var/cache/github-api'
 # TARGETARCH/BUILDARCH are only populated by BuildKit; fail fast on the legacy
@@ -28,6 +38,8 @@ RUN apt-get update && apt-get install --no-install-recommends -y \
   ca-certificates \
   curl \
   jq \
+  python3 \
+  python3-venv \
   unzip \
   && mkdir -p ${CACHE_DIR}
 COPY scripts/resolve-version.sh /opt/build/resolve-version
@@ -120,6 +132,67 @@ RUN --mount=type=cache,target=/var/cache/github-api \
   && chmod +x /usr/local/bin/trivy \
   && if [ "${TARGETARCH}" = "${BUILDARCH}" ]; then trivy --version; fi'
 
+# hcledit
+RUN --mount=type=cache,target=/var/cache/github-api \
+  --mount=type=cache,target=/var/cache/downloads \
+  /bin/bash -c 'set -e; \
+  HCLEDIT_VERSION=$(/opt/build/resolve-version hcledit "${HCLEDIT_VERSION}"); \
+  ARCHIVE="hcledit_${HCLEDIT_VERSION}_linux_${TARGETARCH}.tar.gz"; \
+  URL="https://github.com/minamijoyo/hcledit/releases/download/v${HCLEDIT_VERSION}"; \
+  if [[ ! -f "/var/cache/downloads/${ARCHIVE}" ]]; then \
+  ${CURL} "${URL}/${ARCHIVE}" -o "/var/cache/downloads/${ARCHIVE}"; \
+  fi; \
+  EXPECTED_SHA=$(${CURL} "${URL}/hcledit_${HCLEDIT_VERSION}_checksums.txt" | grep " ${ARCHIVE}\$" | cut -d" " -f1); \
+  ACTUAL_SHA=$(sha256sum "/var/cache/downloads/${ARCHIVE}" | cut -d" " -f1); \
+  if [[ -z "${EXPECTED_SHA}" ]] || [[ "${EXPECTED_SHA}" != "${ACTUAL_SHA}" ]]; then \
+  rm -f "/var/cache/downloads/${ARCHIVE}"; \
+  echo "Checksum verification failed for ${ARCHIVE}" >&2; exit 1; \
+  fi; \
+  tar -xzf "/var/cache/downloads/${ARCHIVE}" -C /tmp hcledit \
+  && mv /tmp/hcledit /usr/local/bin/ \
+  && chown root:root /usr/local/bin/hcledit \
+  && chmod +x /usr/local/bin/hcledit \
+  && if [ "${TARGETARCH}" = "${BUILDARCH}" ]; then hcledit version; fi'
+
+# actionlint
+RUN --mount=type=cache,target=/var/cache/github-api \
+  --mount=type=cache,target=/var/cache/downloads \
+  /bin/bash -c 'set -e; \
+  ACTIONLINT_VERSION=$(/opt/build/resolve-version actionlint "${ACTIONLINT_VERSION}"); \
+  ARCHIVE="actionlint_${ACTIONLINT_VERSION}_linux_${TARGETARCH}.tar.gz"; \
+  URL="https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}"; \
+  if [[ ! -f "/var/cache/downloads/${ARCHIVE}" ]]; then \
+  ${CURL} "${URL}/${ARCHIVE}" -o "/var/cache/downloads/${ARCHIVE}"; \
+  fi; \
+  EXPECTED_SHA=$(${CURL} "${URL}/actionlint_${ACTIONLINT_VERSION}_checksums.txt" | grep " ${ARCHIVE}\$" | cut -d" " -f1); \
+  ACTUAL_SHA=$(sha256sum "/var/cache/downloads/${ARCHIVE}" | cut -d" " -f1); \
+  if [[ -z "${EXPECTED_SHA}" ]] || [[ "${EXPECTED_SHA}" != "${ACTUAL_SHA}" ]]; then \
+  rm -f "/var/cache/downloads/${ARCHIVE}"; \
+  echo "Checksum verification failed for ${ARCHIVE}" >&2; exit 1; \
+  fi; \
+  tar -xzf "/var/cache/downloads/${ARCHIVE}" -C /tmp actionlint \
+  && mv /tmp/actionlint /usr/local/bin/ \
+  && chown root:root /usr/local/bin/actionlint \
+  && chmod +x /usr/local/bin/actionlint \
+  && if [ "${TARGETARCH}" = "${BUILDARCH}" ]; then actionlint --version; fi'
+
+# python tools: pre-commit, yamllint and zizmor
+# The virtual environment is copied to the main stage, which uses the same base image.
+RUN --mount=type=cache,target=/var/cache/github-api \
+  /bin/bash -c 'set -e; \
+  PRE_COMMIT_VERSION=$(/opt/build/resolve-version pre-commit "${PRE_COMMIT_VERSION}"); \
+  YAMLLINT_VERSION=$(/opt/build/resolve-version yamllint "${YAMLLINT_VERSION}"); \
+  ZIZMOR_VERSION=$(/opt/build/resolve-version zizmor "${ZIZMOR_VERSION}"); \
+  python3 -m venv /opt/python-tools \
+  && /opt/python-tools/bin/pip install --no-cache-dir --only-binary=:all: \
+  "pre-commit==${PRE_COMMIT_VERSION}" \
+  "yamllint==${YAMLLINT_VERSION}" \
+  "zizmor==${ZIZMOR_VERSION}" \
+  && for tool in pre-commit yamllint zizmor; do \
+  ln -s "/opt/python-tools/bin/${tool}" "/usr/local/bin/${tool}"; \
+  if [ "${TARGETARCH}" = "${BUILDARCH}" ]; then "${tool}" --version; fi; \
+  done'
+
 
 # main
 FROM debian:${DEBIAN_VERSION} AS main
@@ -132,16 +205,20 @@ RUN apt-get update && apt-get install --no-install-recommends -y \
   ca-certificates \
   git \
   jq \
+  make \
+  python3 \
+  shellcheck \
   unzip \
   vim \
   && apt-get clean \
   && rm -rf /var/lib/apt/lists/*
 COPY --from=builder /usr/local/bin/ /usr/local/bin/
+COPY --from=builder /opt/python-tools/ /opt/python-tools/
 COPY config/.bashrc /root/.bashrc
 COPY config/.terraformrc /opt/terraform/.terraformrc
 COPY config/plugin-cache/. /opt/terraform/plugin-cache/
 RUN chmod -R 1777 /opt/terraform/plugin-cache
 ENV TF_CLI_CONFIG_FILE='/opt/terraform/.terraformrc'
-RUN if [ "${TARGETARCH}" = "${BUILDARCH}" ]; then /bin/bash -c 'terraform --version'; fi
+RUN if [ "${TARGETARCH}" = "${BUILDARCH}" ]; then /bin/bash -c 'set -e; terraform --version; make --version; shellcheck --version; hcledit version; actionlint --version; pre-commit --version; yamllint --version; zizmor --version'; fi
 
 ENTRYPOINT []
