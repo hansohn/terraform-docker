@@ -178,6 +178,7 @@ RUN --mount=type=cache,target=/var/cache/github-api \
 
 # python tools: pre-commit, yamllint and zizmor
 # The virtual environment is copied to the main stage, which uses the same base image.
+# venv adds an old setuptools with known vulnerabilities. The tools do not need it.
 RUN --mount=type=cache,target=/var/cache/github-api \
   /bin/bash -c 'set -e; \
   PRE_COMMIT_VERSION=$(/opt/build/resolve-version pre-commit "${PRE_COMMIT_VERSION}"); \
@@ -188,6 +189,7 @@ RUN --mount=type=cache,target=/var/cache/github-api \
   "pre-commit==${PRE_COMMIT_VERSION}" \
   "yamllint==${YAMLLINT_VERSION}" \
   "zizmor==${ZIZMOR_VERSION}" \
+  && /opt/python-tools/bin/pip uninstall --yes setuptools \
   && for tool in pre-commit yamllint zizmor; do \
   ln -s "/opt/python-tools/bin/${tool}" "/usr/local/bin/${tool}"; \
   if [ "${TARGETARCH}" = "${BUILDARCH}" ]; then "${tool}" --version; fi; \
