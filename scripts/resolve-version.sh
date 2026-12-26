@@ -35,6 +35,12 @@ case "${TOOL}" in
     VERSION=$(${CURL} "https://api.github.com/repos/terraform-linters/tflint/releases/latest" | jq -r .tag_name) ;;
   trivy)
     VERSION=$(${CURL} "https://api.github.com/repos/aquasecurity/trivy/releases/latest" | jq -r .tag_name | sed -e "s:^v::") ;;
+  hcledit)
+    VERSION=$(${CURL} "https://api.github.com/repos/minamijoyo/hcledit/releases/latest" | jq -r .tag_name | sed -e "s:^v::") ;;
+  actionlint)
+    VERSION=$(${CURL} "https://api.github.com/repos/rhysd/actionlint/releases/latest" | jq -r .tag_name | sed -e "s:^v::") ;;
+  pre-commit | yamllint | zizmor)
+    VERSION=$(${CURL} "https://pypi.org/pypi/${TOOL}/json" | jq -r .info.version) ;;
   *)
     echo "resolve-version.sh: unknown tool '${TOOL}'" >&2
     exit 1 ;;

@@ -35,6 +35,10 @@ Docker Hub weekly to pick up base-image security patches.
 - **[terraform-docs](https://github.com/terraform-docs/terraform-docs)** // Generate documentation from Terraform modules in various output formats
 - **[tflint](https://github.com/terraform-linters/tflint)** // A pluggable Terraform linter
 - **[trivy](https://github.com/aquasecurity/trivy)** // Security scanner for your Terraform code
+- **[hcledit](https://github.com/minamijoyo/hcledit)** // Command-line editor for Terraform and other HCL files
+- **[pre-commit](https://github.com/pre-commit/pre-commit)** // Framework that runs Git hooks, such as those of [pre-commit-terraform](https://github.com/antonbabenko/pre-commit-terraform)
+- **[yamllint](https://github.com/adrienverge/yamllint)**, **[actionlint](https://github.com/rhysd/actionlint)** and **[zizmor](https://github.com/zizmorcore/zizmor)** // Linters for YAML files and GitHub Actions workflows
+- **make** and **[shellcheck](https://github.com/koalaman/shellcheck)** // Installed from the Debian packages
 - **Multi-platform** // `linux/amd64` and `linux/arm64`, with provenance attestations and an SBOM
 
 ## Prerequisites
@@ -127,17 +131,35 @@ docker run -it --rm -v $(pwd):/src -w /src \
   hansohn/terraform:latest tflint
 ```
 
+#### Run Pre-commit Hooks
+
+On a Linux host, Git rejects a mounted repository that a different user owns. The
+`GIT_CONFIG_*` variables tell Git to trust the mounted directory for this run only:
+
+```bash
+docker run -it --rm -v $(pwd):/src -w /src \
+  -e GIT_CONFIG_COUNT=1 \
+  -e GIT_CONFIG_KEY_0=safe.directory \
+  -e GIT_CONFIG_VALUE_0=/src \
+  hansohn/terraform:latest pre-commit run --all-files
+```
+
 ## Configuration
 
 Utility versions are pinned in the [Dockerfile](Dockerfile) and kept current
 through automated dependency-update PRs. For a local build you can override any
 of them on the command line to target a specific version:
 
+- ACTIONLINT_VERSION
+- HCLEDIT_VERSION
+- PRE_COMMIT_VERSION
+- TERRAFORM_DOCS_VERSION
 - TERRAFORM_VERSION
 - TERRAGRUNT_VERSION
-- TERRAFORM_DOCS_VERSION
 - TFLINT_VERSION
 - TRIVY_VERSION
+- YAMLLINT_VERSION
+- ZIZMOR_VERSION
 
 ```bash
 # build against a specific Terraform version
