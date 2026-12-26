@@ -6,22 +6,22 @@ FROM debian:${DEBIAN_VERSION} AS builder
 ARG DEBIAN_FRONTEND=noninteractive
 ARG BUILDARCH
 ARG TARGETARCH
+# renovate: datasource=github-releases depName=rhysd/actionlint extractVersion=^v(?<version>.+)$
+ARG ACTIONLINT_VERSION=1.7.12
+# renovate: datasource=github-releases depName=minamijoyo/hcledit extractVersion=^v(?<version>.+)$
+ARG HCLEDIT_VERSION=0.2.19
+# renovate: datasource=pypi depName=pre-commit
+ARG PRE_COMMIT_VERSION=4.7.0
+# renovate: datasource=github-releases depName=terraform-docs/terraform-docs
+ARG TERRAFORM_DOCS_VERSION=v0.25.1
 # renovate: datasource=github-releases depName=hashicorp/terraform extractVersion=^v(?<version>.+)$
 ARG TERRAFORM_VERSION=1.17.3
 # renovate: datasource=github-releases depName=gruntwork-io/terragrunt
 ARG TERRAGRUNT_VERSION=v1.2.4
-# renovate: datasource=github-releases depName=terraform-docs/terraform-docs
-ARG TERRAFORM_DOCS_VERSION=v0.25.1
 # renovate: datasource=github-releases depName=terraform-linters/tflint
 ARG TFLINT_VERSION=v0.66.0
 # renovate: datasource=github-releases depName=aquasecurity/trivy extractVersion=^v(?<version>.+)$
 ARG TRIVY_VERSION=0.77.0
-# renovate: datasource=github-releases depName=minamijoyo/hcledit extractVersion=^v(?<version>.+)$
-ARG HCLEDIT_VERSION=0.2.19
-# renovate: datasource=github-releases depName=rhysd/actionlint extractVersion=^v(?<version>.+)$
-ARG ACTIONLINT_VERSION=1.7.12
-# renovate: datasource=pypi depName=pre-commit
-ARG PRE_COMMIT_VERSION=4.7.0
 # renovate: datasource=pypi depName=yamllint
 ARG YAMLLINT_VERSION=1.38.0
 # renovate: datasource=pypi depName=zizmor

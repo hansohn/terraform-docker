@@ -150,14 +150,14 @@ Utility versions are pinned in the [Dockerfile](Dockerfile) and kept current
 through automated dependency-update PRs. For a local build you can override any
 of them on the command line to target a specific version:
 
+- ACTIONLINT_VERSION
+- HCLEDIT_VERSION
+- PRE_COMMIT_VERSION
+- TERRAFORM_DOCS_VERSION
 - TERRAFORM_VERSION
 - TERRAGRUNT_VERSION
-- TERRAFORM_DOCS_VERSION
 - TFLINT_VERSION
 - TRIVY_VERSION
-- HCLEDIT_VERSION
-- ACTIONLINT_VERSION
-- PRE_COMMIT_VERSION
 - YAMLLINT_VERSION
 - ZIZMOR_VERSION
 
